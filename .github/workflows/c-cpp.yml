@@ -1,21 +1,33 @@
-name: C/C++ CI
+name: Build Midnight iOS
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
+  workflow_dispatch:
 
 jobs:
   build:
-
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
 
     steps:
-    - uses: actions/checkout@v4
-    - name: make
-      run: make
-    - name: make check
-      run: make check
-    - name: make distcheck
-      run: make distcheck
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Compile dylib
+        run: |
+          clang++ \
+            -dynamiclib \
+            -fobjc-arc \
+            -framework Foundation \
+            -Iincludes \
+            main.cpp \
+            src/protocol.cpp \
+            -o Midnight.dylib
+
+      - name: Upload dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: Midnight-dylib
+          path: Midnight.dylib
